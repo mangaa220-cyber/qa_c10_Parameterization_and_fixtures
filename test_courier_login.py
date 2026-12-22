@@ -93,10 +93,10 @@ class TestCourierLogin:
             print(f"Успешная авторизация, ID: {data['id']}")
         if response.status_code == 400:
             assert 'message' in data, f"Недостаточно данных для входа"
-            print(f'{data['message']}')
+            print(f'Недостаточно данных для входа')
         if response.status_code == 404:
             assert 'message' in data, f"Учетная запись не найдена"
-            print(f'{data['message']}')
+            print(f'Учетная запись не найдена')
 
 #assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
 
