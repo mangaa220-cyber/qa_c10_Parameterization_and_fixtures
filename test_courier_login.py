@@ -76,13 +76,16 @@ class TestCourierLogin:
         # TODO: проверьте ожидаемый статус ответа.
         assert response.status_code == expected_status
         data= response.json()
+        
         if response.status_code == 200:
             assert 'id' in data, f"Отсустсвует ID"
             print(f"Успешная авторизация, ID: {data['id']}")
         elif response.status_code == 400:
-            print(f"Не введен логин или пароль, ошибка 400")
+            assert 'message' in data, f"Не введен логин или пароль, ошибка 400"
+            print(f'{data['message']}')
         elif response.status_code == 404:
-            print(f"Введен несуществующий логин, ошибка 404")
+            assert 'message' in data, f"Введен несуществующий логин, ошибка 404"
+            print(f'{data['message']}')
 
 #assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
 
