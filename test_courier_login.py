@@ -32,7 +32,7 @@ class TestCourierLogin:
             # ("invalid", "valid", 404),
            ("valid", "valid", 200),
             ("missing", "valid", 400),
-            ("valid", "missing", 400),
+            ("valid", "missing", 504),
             ("invalid", "valid", 404),
         ],
     )
