@@ -74,43 +74,21 @@ class TestCourierLogin:
         )
         
         # TODO: проверьте ожидаемый статус ответа.
-        assert response.status_code == expected_status
-        # Вместо: data = response.json()
+       
 
-        if response.content:  # Проверяем, есть ли вообще тело ответа
-                try:
-                    data = response.json()
-                except requests.exceptions.JSONDecodeError:
-        # Если не JSON — сохраняем как текст для отладки
-                    data = {"raw_text": response.text}
-                    print(f"Не JSON ответ (статус {response.status_code}): {response.text[:200]}")
+        assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
+
+        data = response.json()
+
+        if expected_status == 200:
+            assert 'id' in data, "В ответе отсутствует поле id"
+            courier_id = data['id']
+            print(f"Успешная авторизация, ID: {courier_id}")
         else:
-            data = {"raw_text": ""}
-            print("Пустой ответ от сервера") 
-        
-        if response.status_code == 200:
-            assert 'id' in data, f"Отсустсвует ID"
-            print(f"Успешная авторизация, ID: {data['id']}")
-        elif response.status_code == 400:
-            assert 'message' in data, f"Недостаточно данных"
-            print(f'{data['message']}')
-        elif response.status_code == 404:
-            assert 'message' in data, f"Введен несуществующий логин, ошибка 404"
-            print(f'{data['message']}')
-
-#assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
-
-#data = response.json()
-
-#if expected_status == 200:
- #   assert 'id' in data, "В ответе отсутствует поле id"
-  #  courier_id = data['id']
-   # print(f"Успешная авторизация, ID: {courier_id}")
-#else:
- #   assert 'message' in data, "В ответе об ошибке нет поля message"
-  #  if expected_status == 400:
-   #     assert "Неверные данные" in data['message'] or "Обязательное поле" in data['message'], f"Неожиданное сообщение: {data['message']}"
-    #    print(f"Ошибка 400: {data['message']}")
-    #elif expected_status == 404:
-     #   assert "Не найден" in data['message'], f"Неожиданное сообщение: {data['message']}"
-      #  print(f"Ошибка 404: {data['message']}") 
+            assert 'message' in data, "В ответе об ошибке нет поля message"
+        if expected_status == 400:
+            assert "Неверные данные" in data['message'] or "Обязательное поле" in data['message'], f"Неожиданное сообщение: {data['message']}"
+            print(f"Ошибка 400: {data['message']}")
+        elif expected_status == 404:
+            assert "Не найден" in data['message'], f"Неожиданное сообщение: {data['message']}"
+            print(f"Ошибка 404: {data['message']}") 
