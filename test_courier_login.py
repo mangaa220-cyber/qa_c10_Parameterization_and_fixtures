@@ -32,7 +32,7 @@ class TestCourierLogin:
             # ("invalid", "valid", 404),
            ("valid", "valid", 200),
             ("missing", "valid", 400),
-            ("valid", "missing", 504),
+            ("valid", "missing", 400),
             ("invalid", "valid", 404),
         ],
     )
@@ -92,10 +92,7 @@ class TestCourierLogin:
             assert 'id' in data, f"Отсустсвует ID"
             print(f"Успешная авторизация, ID: {data['id']}")
         elif response.status_code == 400:
-            assert 'message' in data, f"Введите логин"
-            print(f'{data['message']}')
-        elif response.status_code == 504:
-            assert 'message' in data, f"Введите пароль"
+            assert 'message' in data, f"Недостаточно данных"
             print(f'{data['message']}')
         elif response.status_code == 404:
             assert 'message' in data, f"Введен несуществующий логин, ошибка 404"
