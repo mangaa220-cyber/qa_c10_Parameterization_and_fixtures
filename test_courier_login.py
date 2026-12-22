@@ -55,7 +55,7 @@ class TestCourierLogin:
         elif login_type == "missing":
             login = None
         elif login_type == "invalid":
-            login = "non_existent_user"
+            login = "No_NAME_user"
 
         if password_type == "valid":
             password = courier['password']
@@ -74,4 +74,18 @@ class TestCourierLogin:
         )
         
         # TODO: проверьте ожидаемый статус ответа.
-        assert response.status_code == expected_status
+        assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
+        data = response.json()
+
+        if expected_status == 200:
+            assert 'id' in data, "В ответе отсутствует поле id"
+            courier_id = data['id']
+            print(f"Успешная авторизация, ID: {courier_id}")
+        else:
+            assert 'message' in data, "В ответе об ошибке нет поля message"
+        if expected_status == 400:
+            assert "Неверные данные" in data['message'] or "Обязательное поле" in data['message'], f"Неожиданное сообщение: {data['message']}"
+            print(f"Ошибка 400: {data['message']}")
+        elif expected_status == 404:
+            assert "Не найден" in data['message'], f"Неожиданное сообщение: {data['message']}"
+            print(f"Ошибка 404: {data['message']}") 
