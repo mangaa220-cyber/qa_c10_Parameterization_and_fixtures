@@ -73,45 +73,31 @@ class TestCourierLogin:
             json=payload,
         )
         
-        response = requests.post(f"{BASE_URL}/api/v1/courier/login", json=payload)
+        # TODO: проверьте ожидаемый статус ответа.
+        assert response.status_code == expected_status
+        # Вместо: data = response.json()
 
-# 1. Сначала проверяем статус — это база для всех тестов
-        assert response.status_code == expected_status, f"Ожидался статус {expected_status}, получен {response.status_code}"
-
-# 2. Парсим JSON безопасно
-        try:
-            data = response.json()
-        except requests.exceptions.JSONDecodeError:
-            data = {}
-
-# 3. Логика проверок в зависимости от статуса
-        if expected_status == 200:
-    # Для успеха: проверяем, что ответ JSON и есть ID
-            assert isinstance(data, dict), "При статусе 200 ответ должен быть JSON-объектом"
-            assert 'id' in data, "При успехе (200) в ответе обязательно должно быть поле 'id'"
+        if response.content:  # Проверяем, есть ли вообще тело ответа
+                try:
+                    data = response.json()
+                except requests.exceptions.JSONDecodeError:
+        # Если не JSON — сохраняем как текст для отладки
+                    data = {"raw_text": response.text}
+                    print(f"Не JSON ответ (статус {response.status_code}): {response.text[:200]}")
+        else:
+            data = {"raw_text": ""}
+            print("Пустой ответ от сервера") 
+        
+        if response.status_code == 200:
+            assert 'id' in data, f"Отсустсвует ID"
             print(f"Успешная авторизация, ID: {data['id']}")
+        if response.status_code == 400:
+            assert 'message' in data, f"Недостаточно данных"
+            print(f'{data['message']}')
+        if response.status_code == 404:
+            assert 'message' in data, f"Введен несуществующий логин, ошибка 404"
+            print(f'{data['message']}')
 
-        elif 400 <= expected_status < 500:
-    # Для ошибок клиента (400, 404 и т.д.)
-    # Ищем текст ошибки в разных возможных ключах или в сыром тексте
-            error_text = (
-                data.get('message') or 
-                data.get('error') or 
-                data.get('detail') or 
-                response.text
-            )
-    
-    # ЭТОТ ASSERT ТЕПЕРЬ ВНУТРИ ВЕТКИ, ГДЕ error_text ТОЧНО СОЗДАН
-            assert error_text, f"При статусе {expected_status} не найдено сообщение об ошибке (пустой ответ)"
-            assert error_text.strip(), f"Сообщение об ошибке пустое или состоит только из пробелов"
-    
-   
-
-        elif expected_status >= 500:
-    # Для ошибок сервера (500, 504)
-    # Не требуем JSON, просто проверяем, что ответ не пустой
-            assert response.text, f"При ошибке сервера ({expected_status}) ответ пустой"
-            print(f"Ошибка сервера ({expected_status}): {response.text[:100]}")
 #assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
 
 #data = response.json()
