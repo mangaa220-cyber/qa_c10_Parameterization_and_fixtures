@@ -91,10 +91,10 @@ class TestCourierLogin:
         if response.status_code == 200:
             assert 'id' in data, f"Отсустсвует ID"
             print(f"Успешная авторизация, ID: {data['id']}")
-        elif response.status_code == 400:
+        if response.status_code == 400:
             assert 'message' in data, f"Недостаточно данных"
             print(f'{data['message']}')
-        elif response.status_code == 404:
+        if response.status_code == 404:
             assert 'message' in data, f"Введен несуществующий логин, ошибка 404"
             print(f'{data['message']}')
 
