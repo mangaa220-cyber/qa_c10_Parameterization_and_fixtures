@@ -73,31 +73,14 @@ class TestCourierLogin:
             json=payload,
         )
         
-        # TODO: проверьте ожидаемый статус ответа.
         assert response.status_code == expected_status
-        # Вместо: data = response.json()
 
-        if response.content:  # Проверяем, есть ли вообще тело ответа
-                try:
-                    data = response.json()
-                except requests.exceptions.JSONDecodeError:
-        # Если не JSON — сохраняем как текст для отладки
-                    data = {"raw_text": response.text}
-                    print(f"Не JSON ответ (статус {response.status_code}): {response.text[:200]}")
-        else:
-            data = {"raw_text": ""}
-            print("Пустой ответ от сервера") 
-        
         if expected_status == 200:
-            assert 'id' in data, f"Отсустсвует ID"
-            print(f"Успешная авторизация, ID: {data['id']}")
+            assert "id" in response.json()
         elif expected_status == 400:
-            assert 'message' in data, f"Недостаточно данных"
-            print(f'{data['message']}')
+            assert response.json()["message"] == "Недостаточно данных для входа"
         elif expected_status == 404:
-            assert 'message' in data, f"Введен несуществующий логин, ошибка 404"
-            print(f'{data['message']}')
-
+            assert response.json()["message"] == "Учетная запись не найдена"
 #assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
 
 #data = response.json()
