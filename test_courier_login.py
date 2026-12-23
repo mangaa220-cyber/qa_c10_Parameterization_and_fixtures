@@ -73,53 +73,30 @@ class TestCourierLogin:
             json=payload,
         )
         
-        # 1. Сначала жестко проверяем статус. Если не совпадает — тест сразу падает.
-        assert response.status_code == expected_status, f"Ожидался статус {expected_status}, получен {response.status_code}"
+        # TODO: проверьте ожидаемый статус ответа.
+        assert response.status_code == expected_status
+        # Вместо: data = response.json()
 
-# 2. Безопасно получаем данные. Не ломаемся, если сервер вернул HTML вместо JSON.
-        try:
-            data = response.json()
-        except requests.exceptions.JSONDecodeError:
-            data = {}
-
-# 3. Логика строго по expected_status (а не по response.status_code)
+        if response.content:  # Проверяем, есть ли вообще тело ответа
+                try:
+                    data = response.json()
+                except requests.exceptions.JSONDecodeError:
+        # Если не JSON — сохраняем как текст для отладки
+                    data = {"raw_text": response.text}
+                    print(f"Не JSON ответ (статус {response.status_code}): {response.text[:200]}")
+        else:
+            data = {"raw_text": ""}
+            print("Пустой ответ от сервера") 
+        
         if expected_status == 200:
-    # Для успеха: обязательно должен быть JSON и поле id
-            assert isinstance(data, dict), "При успехе ответ должен быть JSON"
-            assert 'id' in data, "В ответе на успех отсутствует поле 'id'"
-            print(f"Успех, ID: {data['id']}")
-
-        elif 400 <= expected_status < 500:
-    # ДЛЯ НЕГАТИВНЫХ СЦЕНАРИЕВ (включая message_missing_password):
-    # Ищем текст ошибки в любом доступном месте
-            error_text = (
-                data.get('message') or 
-                data.get('error') or 
-                data.get('detail') or 
-                response.text
-            )
-    
-    # ГЛАВНОЕ ДЛЯ РЕВЬЮ:
-    # Этот assert гарантирует, что тест упадет, если текста ошибки НЕТ.
-    # То есть он "обнаруживает", что ответ неправильный (пустой или без описания ошибки).
-            assert error_text, f"При статусе {expected_status} не найдено сообщение об ошибке (ответ пуст)"
-    
-    # Дополнительная страховка: текст не должен быть просто пробелами
-            assert error_text.strip(), f"Сообщение об ошибке состоит только из пробелов"
-    
-    # Опционально: если ревью требует семантики, можно проверить наличие слов.
-    # Но часто достаточно просто наличия текста (assert error_text выше).
-    # Если нужно проверить конкретно про пароль/логин:
-            lower_text = error_text.lower()
-    # Раскомментируй, если ревью ругается, что нет проверки содержания:
-    # assert "пароль" in lower_text or "логин" in lower_text or "missing" in lower_text, f"Нет упоминания проблемы в ошибке: {error_text}"
-    
-            print(f"Ошибка клиента ({expected_status}): {error_text}")
-
-        elif expected_status >= 500:
-    # Для серверных ошибок (500, 504) просто проверяем, что ответ не пустой
-            assert response.text, f"При ошибке сервера ({expected_status}) ответ пустой"
-            print(f"Ошибка сервера ({expected_status}): {response.text[:100]}") 
+            assert 'id' in data, f"Отсустсвует ID"
+            print(f"Успешная авторизация, ID: {data['id']}")
+        elif expected_status == 400:
+            assert 'message' in data, f"Недостаточно данных"
+            print(f'{data['message']}')
+        elif expected_status == 404:
+            assert 'message' in data, f"Введен несуществующий логин, ошибка 404"
+            print(f'{data['message']}')
 
 #assert response.status_code == expected_status, f"Ожидался {expected_status}, получен {response.status_code}"
 
